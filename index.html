@@ -5,8 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>每日黄历</title>
 <meta name="claude:search" content="A daily Chinese almanac (黄历, 通胜) app in Simplified Chinese styled like a green tear-off wall calendar, with a huge day number, lunar date, and large suitable/avoid lists. Twelve two-hour periods are marked lucky or unlucky with the current one highlighted, and tapping one shows its details. Buttons and swipes move between days; works offline with no ads.">
-<meta name="theme-color" content="#1d6b46">
+<meta name="theme-color" content="#1d6b46" id="tc">
 <meta name="description" content="每日黄历：宜忌、时辰吉凶、冲煞，无广告">
+<script>(function(){var m="auto";try{m=localStorage.getItem("huangli-theme")||"auto"}catch(e){}var d=m==="dark"||(m==="auto"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);document.documentElement.dataset.theme=d?"dark":"light";})()</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -18,7 +19,9 @@
    PICTURE: the huge green day number with vertical lunar text either side, then the 12-hour luck strip.
    COLOUR and TYPE: almanac green on paper, red only for 忌/冲, gold for "now"; Noto Serif SC display, Noto Sans SC body.
    LAYOUT: one column on phones (6×2 hours); two columns from 900px (sheet left, details right, 12 hours in a row). */
-:root{color-scheme:light;--g:#1d6b46;--g2:#124a30;--paper:#f8f7f1;--card:#fff;--ink:#1b2a22;--mute:#4d5c54;--red:#a3262a;--gold:#c8861a;--soft:#ece9dc;--line:#c9c5b4;
+:root{color-scheme:light;--g:#1d6b46;--gt:#1d6b46;--gf:#1d6b46;--g2:#124a30;--paper:#f8f7f1;--card:#fff;--ink:#1b2a22;--mute:#4d5c54;--red:#a3262a;--rt:#a3262a;--rf:#a3262a;--gold:#c8861a;--ongold:#fff;--soft:#ece9dc;--line:#c9c5b4;--hbad:#5b665f;--navline:#d9d5c3}
+:root[data-theme=dark]{color-scheme:dark;--g:#2f8a5c;--gt:#6fd39a;--gf:#2f8a5c;--g2:#9fe3bd;--paper:#000;--card:#141414;--ink:#f0f0f0;--mute:#b3b3b3;--red:#ff8a80;--rt:#ff8a80;--rf:#b83a3a;--gold:#e8b04a;--ongold:#1b2a22;--soft:#1f1f1f;--line:#3a3a3a;--hbad:#b3b3b3;--navline:#3a3a3a}
+:root{
 --serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;--sans:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%}
@@ -35,29 +38,29 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 .wrap{max-width:1180px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
 .layout{display:grid;gap:16px}
 @media(min-width:900px){.wrap{padding:20px 24px calc(100px + env(safe-area-inset-bottom))}.layout{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.sheet{position:sticky;top:20px}}
-.box{background:var(--card);border:3px solid var(--g)}
-.rule{border-top:2px solid var(--g)}
+.box{background:var(--card);border:3px solid var(--gf)}
+.rule{border-top:2px solid var(--gf)}
 </style>
 <div class="wrap" id="app">
 <div class="layout">
 
 <style>
-.sheet .head{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 0;color:var(--g);font-family:var(--serif);font-weight:900}
+.sheet .head{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 0;color:var(--gt);font-family:var(--serif);font-weight:900}
 .sheet .head .y{font-size:26px}.sheet .head .m{font-size:20px;letter-spacing:.06em}
 .big{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;padding:0 6px}
-.vert{writing-mode:vertical-rl;margin:0 auto;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.16em;color:var(--g);white-space:nowrap}
-.dnum{font-family:var(--serif);font-weight:900;color:var(--g);text-align:center;line-height:1;letter-spacing:-.04em;font-size:clamp(170px,58vw,300px)}
+.vert{writing-mode:vertical-rl;margin:0 auto;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.16em;color:var(--gt);white-space:nowrap}
+.dnum{font-family:var(--serif);font-weight:900;color:var(--gt);text-align:center;line-height:1;letter-spacing:-.04em;font-size:clamp(170px,58vw,300px)}
 .dnum.two{font-size:clamp(150px,46vw,270px)}
 .pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.pair>div+div{border-left:2px solid var(--g)}
-.pair .sm{text-align:center;font-size:16px;font-weight:700;color:var(--g);padding:4px 0}
-.pair .lg{background:var(--g);color:#fff;text-align:center;font-family:var(--serif);font-weight:900;font-size:32px;padding:4px 0 6px}
+.pair>div+div{border-left:2px solid var(--gf)}
+.pair .sm{text-align:center;font-size:16px;font-weight:700;color:var(--gt);padding:4px 0}
+.pair .lg{background:var(--gf);color:#fff;text-align:center;font-family:var(--serif);font-weight:900;font-size:32px;padding:4px 0 6px}
 .chong{display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px 14px;padding:10px 8px;font-size:20px}
-.chong b{color:var(--red)}
+.chong b{color:var(--rt)}
 .fests{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px 10px}
 .fests:empty{display:none}
 .fests span{background:var(--soft);color:var(--g2);border-radius:99px;padding:2px 14px;font-size:18px;font-weight:700}
-.todaytag{display:inline-block;margin-left:6px;background:var(--gold);color:#fff;border-radius:99px;padding:0 10px;font-size:15px;vertical-align:3px}
+.todaytag{display:inline-block;margin-left:6px;background:var(--gold);color:var(--ongold);border-radius:99px;padding:0 10px;font-size:15px;vertical-align:3px}
 </style>
 <section class="box sheet" aria-live="polite">
   <div class="head"><span class="y" id="y"></span><span class="m" id="m"></span><span class="y" id="cm"></span></div>
@@ -79,22 +82,22 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 <style>
 .hrs{padding:12px 10px 14px}
 .ttl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
-.ttl h2{margin:0;font-family:var(--serif);font-weight:900;font-size:24px;color:var(--g)}
+.ttl h2{margin:0;font-family:var(--serif);font-weight:900;font-size:24px;color:var(--gt)}
 .ttl span{font-size:15px;color:var(--mute)}
 .hgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px}
 @media(min-width:900px){.hgrid{grid-template-columns:repeat(12,minmax(0,1fr))}}
 @media(min-width:600px) and (max-width:899px){.hgrid{grid-template-columns:repeat(12,minmax(0,1fr))}}
-.h{position:relative;text-align:center;padding:6px 0 4px;border-radius:8px;border:2px solid var(--line);background:#fff;color:#5b665f;min-height:88px}
-.h.good{background:var(--g);border-color:var(--g);color:#fff}
+.h{position:relative;text-align:center;padding:6px 0 4px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--hbad);min-height:88px}
+.h.good{background:var(--gf);border-color:var(--gf);color:#fff}
 .h.now{outline:3px solid var(--gold);outline-offset:2px}
 .h.sel{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
-.h.now::before{content:"现在";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;font-size:12px;font-weight:700;padding:0 6px;border-radius:99px;white-space:nowrap;line-height:1.6}
+.h.now::before{content:"现在";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--ongold);font-size:12px;font-weight:700;padding:0 6px;border-radius:99px;white-space:nowrap;line-height:1.6}
 .h .z{font-family:var(--serif);font-weight:900;font-size:26px;line-height:1.15}
 .h .r{font-size:12px;white-space:nowrap;opacity:.9}
 .h .l{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.2}
 .hdet{margin-top:12px;background:var(--soft);padding:10px 12px;font-size:17px;line-height:1.65}
 .hdet h3{margin:0 0 2px;font-family:var(--serif);font-weight:900;font-size:20px}
-.hdet b.y{color:var(--g)}.hdet b.j{color:var(--red)}
+.hdet b.y{color:var(--gt)}.hdet b.j{color:var(--rt)}
 </style>
 <section class="hrs">
   <div class="ttl"><h2>时辰吉凶</h2><span>点时辰看详情</span></div>
@@ -105,7 +108,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 <style>
 .yj{display:grid;grid-template-columns:58px minmax(0,1fr)}
 .yj .t{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--serif);font-weight:900;font-size:34px}
-.yj.yi .t{background:var(--g)}.yj.ji .t{background:var(--red)}
+.yj.yi .t{background:var(--gf)}.yj.ji .t{background:var(--rf)}
 .yj p{margin:0;padding:10px 12px;font-size:21px;line-height:1.7}
 .yj p span{display:inline-block;margin-right:.6em}
 </style>
@@ -117,20 +120,20 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 <style>
 .cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:600px){.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.cells div{text-align:center;padding:8px 4px;border-right:2px solid var(--g);border-bottom:2px solid var(--g)}
+.cells div{text-align:center;padding:8px 4px;border-right:2px solid var(--gf);border-bottom:2px solid var(--gf)}
 .cells div:nth-child(2n){border-right:0}
-@media(min-width:600px){.cells div{border-bottom:0}.cells div:nth-child(2n){border-right:2px solid var(--g)}.cells div:nth-child(4n){border-right:0}}
+@media(min-width:600px){.cells div{border-bottom:0}.cells div:nth-child(2n){border-right:2px solid var(--gf)}.cells div:nth-child(4n){border-right:0}}
 .cells small{display:block;font-size:15px;color:var(--mute)}
 .cells b{font-family:var(--serif);font-weight:900;font-size:21px}
 .dir{padding:10px 12px 12px}
-.dir h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--g)}
+.dir h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--gt)}
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .tiles div{background:var(--soft);border-radius:8px;padding:6px 0}
 .tiles small{display:block;font-size:15px;color:var(--mute)}
 .tiles b{font-family:var(--serif);font-weight:900;font-size:22px;white-space:nowrap}
-.row{display:grid;grid-template-columns:88px minmax(0,1fr);border-top:2px solid var(--g)}
-.row>.k{background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:18px;white-space:nowrap;padding:6px 4px}
-.row>.k.j{background:var(--red)}
+.row{display:grid;grid-template-columns:88px minmax(0,1fr);border-top:2px solid var(--gf)}
+.row>.k{background:var(--gf);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:18px;white-space:nowrap;padding:6px 4px}
+.row>.k.j{background:var(--rf)}
 .row>.v{padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px}
 .row>.v.lines{display:block}
 .row>.v.lines>div{display:flex;flex-wrap:wrap;gap:0 16px}
@@ -150,15 +153,32 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 
 </div>
 </div>
+<style>
+.mode{max-width:520px;margin:22px auto 0;padding:0 2px}
+.mode h2{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--gt)}
+.seg{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:8px}
+.seg button{height:56px;border-radius:12px;border:2px solid var(--gf);background:var(--card);color:var(--gt);font-size:19px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.seg button[aria-pressed=true]{background:var(--gf);color:#fff}
+.mode p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<section class="mode">
+  <h2>显示模式</h2>
+  <div class="seg" id="seg" role="group" aria-label="显示模式">
+    <button data-m="auto" aria-pressed="false">跟随手机</button>
+    <button data-m="light" aria-pressed="false" aria-label="浅色"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg></button>
+    <button data-m="dark" aria-pressed="false" aria-label="深色"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
+  </div>
+  <p id="modenow"></p>
+</section>
 <p class="foot">按传统历法推算，仅供参考 · 无广告 · 可离线使用</p>
 </div>
 
 <style>
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid #d9d5c3;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid var(--navline);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 64px;gap:8px}
-.nav button,.nav label{height:56px;border-radius:12px;border:2px solid var(--g);background:#fff;color:var(--g);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative}
+.nav button,.nav label{height:56px;border-radius:12px;border:2px solid var(--gf);background:var(--card);color:var(--gt);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative}
 .nav .arr{font-size:32px;line-height:1}
-.nav .today{background:var(--g);color:#fff}
+.nav .today{background:var(--gf);color:#fff}
 .nav .today[disabled]{opacity:.55;cursor:default}
 .nav input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
 </style>
@@ -268,6 +288,20 @@ function tick(){
 setInterval(tick,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 render();
+
+const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function getMode(){try{return localStorage.getItem('huangli-theme')||'auto'}catch(e){return 'auto'}}
+function applyTheme(){
+  const m=getMode();
+  const dark=m==='dark'||(m==='auto'&&mq&&mq.matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('tc').setAttribute('content',dark?'#000000':'#1d6b46');
+  document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.m===m)));
+  $('modenow').textContent='现在：'+(dark?'深色':'浅色')+(m==='auto'?'（跟随手机）':'');
+}
+$('seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;try{localStorage.setItem('huangli-theme',b.dataset.m)}catch(err){}applyTheme()});
+if(mq){if(mq.addEventListener)mq.addEventListener('change',applyTheme);else if(mq.addListener)mq.addListener(applyTheme)}
+applyTheme();
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}

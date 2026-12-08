@@ -1,6 +1,6 @@
 // 每日黄历 service worker: lets the app open with no internet.
 // When you change any file, bump VERSION so phones pick up the update.
-const VERSION = 'huangli-v2';
+const VERSION = 'huangli-v3';
 const CORE = ['./', 'index.html', 'lunar.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
