@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>每日黄历</title>
+<meta name="claude:search" content="A daily Chinese almanac (黄历, 通胜) app in Simplified Chinese styled like a green tear-off wall calendar, with a huge day number, lunar date, and large suitable/avoid lists. Twelve two-hour periods are marked lucky or unlucky with the current one highlighted, and tapping one shows its details. Buttons and swipes move between days; works offline with no ads.">
+<meta name="theme-color" content="#1d6b46">
+<meta name="description" content="每日黄历：宜忌、时辰吉凶、冲煞，无广告">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Noto+Sans+SC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and very legible for elderly readers; no clutter, no links out.
+   IDEA: the green tear-off almanac calendar sheet on the kitchen wall.
+   PICTURE: the huge green day number with vertical lunar text either side, then the 12-hour luck strip.
+   COLOUR and TYPE: almanac green on paper, red only for 忌/冲, gold for "now"; Noto Serif SC display, Noto Sans SC body.
+   LAYOUT: one column on phones (6×2 hours); two columns from 900px (sheet left, details right, 12 hours in a row). */
+:root{color-scheme:light;--g:#1d6b46;--g2:#124a30;--paper:#f8f7f1;--card:#fff;--ink:#1b2a22;--mute:#4d5c54;--red:#a3262a;--gold:#c8861a;--soft:#ece9dc;--line:#c9c5b4;
+--serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;--sans:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:18px/1.6 var(--sans);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.serif{font-family:var(--serif);font-weight:900}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1180px;margin:0 auto;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
+.layout{display:grid;gap:16px}
+@media(min-width:900px){.wrap{padding:20px 24px calc(100px + env(safe-area-inset-bottom))}.layout{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}.sheet{position:sticky;top:20px}}
+.box{background:var(--card);border:3px solid var(--g)}
+.rule{border-top:2px solid var(--g)}
+</style>
+<div class="wrap" id="app">
+<div class="layout">
+
+<style>
+.sheet .head{display:flex;justify-content:space-between;align-items:baseline;padding:14px 16px 0;color:var(--g);font-family:var(--serif);font-weight:900}
+.sheet .head .y{font-size:26px}.sheet .head .m{font-size:20px;letter-spacing:.06em}
+.big{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;padding:0 6px}
+.vert{writing-mode:vertical-rl;margin:0 auto;font-family:var(--serif);font-weight:700;font-size:21px;letter-spacing:.16em;color:var(--g);white-space:nowrap}
+.dnum{font-family:var(--serif);font-weight:900;color:var(--g);text-align:center;line-height:1;letter-spacing:-.04em;font-size:clamp(170px,58vw,300px)}
+.dnum.two{font-size:clamp(150px,46vw,270px)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.pair>div+div{border-left:2px solid var(--g)}
+.pair .sm{text-align:center;font-size:16px;font-weight:700;color:var(--g);padding:4px 0}
+.pair .lg{background:var(--g);color:#fff;text-align:center;font-family:var(--serif);font-weight:900;font-size:32px;padding:4px 0 6px}
+.chong{display:flex;justify-content:space-around;flex-wrap:wrap;gap:6px 14px;padding:10px 8px;font-size:20px}
+.chong b{color:var(--red)}
+.fests{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 8px 10px}
+.fests:empty{display:none}
+.fests span{background:var(--soft);color:var(--g2);border-radius:99px;padding:2px 14px;font-size:18px;font-weight:700}
+.todaytag{display:inline-block;margin-left:6px;background:var(--gold);color:#fff;border-radius:99px;padding:0 10px;font-size:15px;vertical-align:3px}
+</style>
+<section class="box sheet" aria-live="polite">
+  <div class="head"><span class="y" id="y"></span><span class="m" id="m"></span><span class="y" id="cm"></span></div>
+  <div class="big">
+    <div class="vert" id="vl"></div>
+    <div class="dnum" id="d"></div>
+    <div class="vert" id="vr"></div>
+  </div>
+  <div class="fests" id="fests"></div>
+  <div class="pair rule">
+    <div><div class="sm" id="lmonth"></div><div class="lg" id="lday"></div></div>
+    <div><div class="sm" id="wken"></div><div class="lg" id="wk"></div></div>
+  </div>
+  <div class="chong rule" id="chong"></div>
+</section>
+
+<div class="box" id="right">
+
+<style>
+.hrs{padding:12px 10px 14px}
+.ttl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.ttl h2{margin:0;font-family:var(--serif);font-weight:900;font-size:24px;color:var(--g)}
+.ttl span{font-size:15px;color:var(--mute)}
+.hgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px 6px}
+@media(min-width:900px){.hgrid{grid-template-columns:repeat(12,minmax(0,1fr))}}
+@media(min-width:600px) and (max-width:899px){.hgrid{grid-template-columns:repeat(12,minmax(0,1fr))}}
+.h{position:relative;text-align:center;padding:6px 0 4px;border-radius:8px;border:2px solid var(--line);background:#fff;color:#5b665f;min-height:88px}
+.h.good{background:var(--g);border-color:var(--g);color:#fff}
+.h.now{outline:3px solid var(--gold);outline-offset:2px}
+.h.sel{box-shadow:0 0 0 3px var(--paper),0 0 0 6px var(--ink)}
+.h.now::before{content:"现在";position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--gold);color:#fff;font-size:12px;font-weight:700;padding:0 6px;border-radius:99px;white-space:nowrap;line-height:1.6}
+.h .z{font-family:var(--serif);font-weight:900;font-size:26px;line-height:1.15}
+.h .r{font-size:12px;white-space:nowrap;opacity:.9}
+.h .l{font-family:var(--serif);font-weight:900;font-size:22px;line-height:1.2}
+.hdet{margin-top:12px;background:var(--soft);padding:10px 12px;font-size:17px;line-height:1.65}
+.hdet h3{margin:0 0 2px;font-family:var(--serif);font-weight:900;font-size:20px}
+.hdet b.y{color:var(--g)}.hdet b.j{color:var(--red)}
+</style>
+<section class="hrs">
+  <div class="ttl"><h2>时辰吉凶</h2><span>点时辰看详情</span></div>
+  <div class="hgrid" id="hgrid"></div>
+  <div class="hdet" id="hdet"></div>
+</section>
+
+<style>
+.yj{display:grid;grid-template-columns:58px minmax(0,1fr)}
+.yj .t{display:flex;align-items:center;justify-content:center;color:#fff;font-family:var(--serif);font-weight:900;font-size:34px}
+.yj.yi .t{background:var(--g)}.yj.ji .t{background:var(--red)}
+.yj p{margin:0;padding:10px 12px;font-size:21px;line-height:1.7}
+.yj p span{display:inline-block;margin-right:.6em}
+</style>
+<section>
+  <div class="yj yi rule"><div class="t">宜</div><p id="yi"></p></div>
+  <div class="yj ji rule"><div class="t">忌</div><p id="ji"></p></div>
+</section>
+
+<style>
+.cells{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:600px){.cells{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.cells div{text-align:center;padding:8px 4px;border-right:2px solid var(--g);border-bottom:2px solid var(--g)}
+.cells div:nth-child(2n){border-right:0}
+@media(min-width:600px){.cells div{border-bottom:0}.cells div:nth-child(2n){border-right:2px solid var(--g)}.cells div:nth-child(4n){border-right:0}}
+.cells small{display:block;font-size:15px;color:var(--mute)}
+.cells b{font-family:var(--serif);font-weight:900;font-size:21px}
+.info{padding:10px 12px 12px;font-size:18px;line-height:1.7}
+.info div{padding:3px 0}
+.info b{color:var(--g);margin-right:.6em;white-space:nowrap}
+.info b.j{color:var(--red)}
+.foot{text-align:center;color:var(--mute);font-size:14px;padding:14px 8px 0}
+</style>
+<section class="rule">
+  <div class="cells" id="cells"></div>
+  <div class="info rule" id="info"></div>
+</section>
+
+</div>
+</div>
+<p class="foot">按传统历法推算，仅供参考 · 无广告 · 可离线使用</p>
+</div>
+
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--paper);border-top:2px solid #d9d5c3;padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.nav .in{max-width:640px;margin:0 auto;display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 64px;gap:8px}
+.nav button,.nav label{height:56px;border-radius:12px;border:2px solid var(--g);background:#fff;color:var(--g);font-size:20px;font-weight:700;display:flex;align-items:center;justify-content:center;position:relative}
+.nav .arr{font-size:32px;line-height:1}
+.nav .today{background:var(--g);color:#fff}
+.nav .today[disabled]{opacity:.55;cursor:default}
+.nav input{position:absolute;inset:0;opacity:0;width:100%;height:100%;font-size:16px;cursor:pointer}
+</style>
+<nav class="nav" aria-label="换日期">
+  <div class="in">
+    <button class="arr" id="prev" aria-label="前一天">‹</button>
+    <button class="today" id="today">回到今天</button>
+    <label>选日期<input type="date" id="pick" aria-label="选日期"></label>
+    <button class="arr" id="next" aria-label="后一天">›</button>
+  </div>
+</nav>
+
+<script src="lunar.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const ZHI=['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+const RNG=[[23,1],[1,3],[3,5],[5,7],[7,9],[9,11],[11,13],[13,15],[15,17],[17,19],[19,21],[21,23]];
+const WK=['日','一','二','三','四','五','六'];
+const WKEN=['SUNDAY','MONDAY','TUESDAY','WEDNESDAY','THURSDAY','FRIDAY','SATURDAY'];
+const MEN=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+const CM=['一','二','三','四','五','六','七','八','九','十','十一','十二'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const noon=d=>{const x=new Date(d);x.setHours(12,0,0,0);return x};
+const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
+const nowIdx=()=>Math.floor((new Date().getHours()+1)/2)%12;
+const tags=a=>a.length?a.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>无</span>';
+
+let cur=noon(new Date()),sel=null;
+
+function render(){
+  if(typeof Solar==='undefined'){$('d').textContent='…';return}
+  const s=Solar.fromYmd(cur.getFullYear(),cur.getMonth()+1,cur.getDate());
+  const l=s.getLunar();
+  const isToday=same(cur,new Date());
+  const big=Math.abs(LunarMonth.fromYm(l.getYear(),l.getMonth()).getDayCount())===30?'大':'小';
+  const jq=l.getJieQi()||l.getPrevJieQi(true).getName();
+
+  $('y').textContent=cur.getFullYear();
+  $('m').textContent=MEN[cur.getMonth()];
+  $('cm').textContent=CM[cur.getMonth()]+'月';
+  $('d').textContent=cur.getDate();
+  $('d').className='dnum'+(cur.getDate()>9?' two':'');
+  $('vl').textContent='农历'+l.getMonthInChinese()+'月'+l.getDayInChinese();
+  $('vr').textContent=l.getYearInGanZhi()+l.getYearShengXiao()+'年'+jq;
+  $('fests').innerHTML=[...(l.getJieQi()?[l.getJieQi()]:[]),...l.getFestivals(),...s.getFestivals()].map(f=>'<span>'+esc(f)+'</span>').join('');
+  $('lmonth').textContent=l.getYearInGanZhi()+'年　'+l.getMonthInChinese()+'月'+big;
+  $('lday').textContent=l.getDayInChinese()+'日';
+  $('wken').innerHTML=WKEN[cur.getDay()]+(isToday?'<span class="todaytag">今天</span>':'');
+  $('wk').textContent='星期'+WK[cur.getDay()];
+  $('chong').innerHTML='<span>日冲 <b>'+esc(l.getDayChongDesc().replace(/[()]/g,''))+'</b></span><span>煞 <b>'+esc(l.getDaySha())+'</b></span><span>'+esc(s.getXingZuo())+'座</span>';
+  $('today').disabled=isToday;
+  $('pick').value=cur.getFullYear()+'-'+pad(cur.getMonth()+1)+'-'+pad(cur.getDate());
+
+  const times=l.getTimes().slice(0,12);
+  const ni=isToday?nowIdx():-1;
+  if(sel===null)sel=ni>=0?ni:0;
+  $('hgrid').innerHTML=times.map((t,i)=>{
+    const g=t.getTianShenLuck()==='吉';
+    return '<button class="h'+(g?' good':'')+(i===ni?' now':'')+(i===sel?' sel':'')+'" data-i="'+i+'" aria-pressed="'+(i===sel)+'" aria-label="'+ZHI[i]+'时 '+RNG[i][0]+'点到'+RNG[i][1]+'点 '+(g?'吉':'凶')+'">'+
+      '<div class="z">'+ZHI[i]+'</div><div class="r">'+RNG[i][0]+'–'+RNG[i][1]+'</div><div class="l">'+(g?'吉':'凶')+'</div></button>';
+  }).join('');
+  const t=times[sel],[a,b]=RNG[sel];
+  $('hdet').innerHTML='<h3>'+esc(t.getGanZhi())+'时 · '+pad(a)+':00–'+pad(b)+':00 · '+esc(t.getTianShenLuck())+'（'+esc(t.getTianShen())+'）</h3>'+
+    '<div><b class="y">宜</b> '+esc(t.getYi().join(' ')||'无')+'</div>'+
+    '<div><b class="j">忌</b> '+esc(t.getJi().join(' ')||'无')+'　<b>冲</b> '+esc(t.getChongShengXiao())+'　<b>煞</b> '+esc(t.getSha())+'</div>';
+
+  $('yi').innerHTML=tags(l.getDayYi());
+  $('ji').innerHTML=tags(l.getDayJi());
+
+  const cells=[['日值',l.getDayTianShen()+' '+(l.getDayTianShenLuck()==='吉'?'黄道':'黑道')],['建除',l.getZhiXing()+'日'],['星宿',l.getXiu()+l.getZheng()+l.getAnimal()],['纳音',l.getDayNaYin()]];
+  $('cells').innerHTML=cells.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+  const info=[
+    ['吉神方位','喜神'+l.getDayPositionXiDesc()+' · 福神'+l.getDayPositionFuDesc()+' · 财神'+l.getDayPositionCaiDesc()+' · 贵神'+l.getDayPositionYangGuiDesc()],
+    ['每日胎神',l.getDayPositionTai()],
+    ['今日八字',l.getYearInGanZhi()+' '+l.getMonthInGanZhi()+' '+l.getDayInGanZhi()+' '+t.getGanZhi()],
+    ['吉神宜趋',l.getDayJiShen().join(' ')],
+    ['凶神宜忌',l.getDayXiongSha().join(' '),'j'],
+    ['彭祖百忌',l.getPengZuGan()+'　'+l.getPengZuZhi()]
+  ];
+  $('info').innerHTML=info.map(([k,v,c])=>'<div><b'+(c?' class="j"':'')+'>'+esc(k)+'</b>'+esc(v)+'</div>').join('');
+}
+
+function go(n){cur.setDate(cur.getDate()+n);cur=noon(cur);sel=null;render()}
+$('prev').addEventListener('click',()=>go(-1));
+$('next').addEventListener('click',()=>go(1));
+$('today').addEventListener('click',()=>{cur=noon(new Date());sel=null;render();scrollTo({top:0,behavior:'smooth'})});
+$('pick').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split('-').map(Number);cur=new Date(y,m-1,d,12);sel=null;render()});
+$('hgrid').addEventListener('click',e=>{const b=e.target.closest('.h');if(!b)return;sel=+b.dataset.i;render()});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+
+let sx=0,sy=0;
+const sheet=document.querySelector('.sheet');
+sheet.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+sheet.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)},{passive:true});
+
+let lastDay=new Date().toDateString(),lastIdx=nowIdx();
+function tick(){
+  const n=new Date();
+  if(n.toDateString()!==lastDay){const wasToday=same(cur,new Date(lastDay));lastDay=n.toDateString();if(wasToday){cur=noon(n);sel=null}render();return}
+  if(nowIdx()!==lastIdx){lastIdx=nowIdx();if(same(cur,n))sel=null;render()}
+}
+setInterval(tick,30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
+render();
+
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+}
+}
+</script>
+</body>
+</html>
