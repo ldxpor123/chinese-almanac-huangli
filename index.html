@@ -122,15 +122,30 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 @media(min-width:600px){.cells div{border-bottom:0}.cells div:nth-child(2n){border-right:2px solid var(--g)}.cells div:nth-child(4n){border-right:0}}
 .cells small{display:block;font-size:15px;color:var(--mute)}
 .cells b{font-family:var(--serif);font-weight:900;font-size:21px}
-.info{padding:10px 12px 12px;font-size:18px;line-height:1.7}
-.info div{padding:3px 0}
-.info b{color:var(--g);margin-right:.6em;white-space:nowrap}
-.info b.j{color:var(--red)}
+.dir{padding:10px 12px 12px}
+.dir h3{margin:0 0 6px;font-size:16px;font-weight:700;color:var(--g)}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
+.tiles div{background:var(--soft);border-radius:8px;padding:6px 0}
+.tiles small{display:block;font-size:15px;color:var(--mute)}
+.tiles b{font-family:var(--serif);font-weight:900;font-size:22px;white-space:nowrap}
+.row{display:grid;grid-template-columns:88px minmax(0,1fr);border-top:2px solid var(--g)}
+.row>.k{background:var(--g);color:#fff;display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-weight:900;font-size:18px;white-space:nowrap;padding:6px 4px}
+.row>.k.j{background:var(--red)}
+.row>.v{padding:8px 12px;display:flex;flex-wrap:wrap;align-items:center;gap:2px 16px}
+.row>.v.lines{display:block}
+.row>.v.lines>div{display:flex;flex-wrap:wrap;gap:0 16px}
+.row span{white-space:nowrap;font-size:19px;line-height:1.5}
+.pillars{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));text-align:center}
+.pillars div{padding:4px 0}
+.pillars div+div{border-left:1px solid var(--line)}
+.pillars small{display:block;font-size:13px;color:var(--mute)}
+.pillars b{font-family:var(--serif);font-weight:900;font-size:20px;white-space:nowrap}
 .foot{text-align:center;color:var(--mute);font-size:14px;padding:14px 8px 0}
 </style>
 <section class="rule">
   <div class="cells" id="cells"></div>
-  <div class="info rule" id="info"></div>
+  <div class="dir rule"><h3>吉神方位</h3><div class="tiles" id="tiles"></div></div>
+  <div id="info"></div>
 </section>
 
 </div>
@@ -217,15 +232,18 @@ function render(){
 
   const cells=[['日值',l.getDayTianShen()+' '+(l.getDayTianShenLuck()==='吉'?'黄道':'黑道')],['建除',l.getZhiXing()+'日'],['星宿',l.getXiu()+l.getZheng()+l.getAnimal()],['纳音',l.getDayNaYin()]];
   $('cells').innerHTML=cells.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
-  const info=[
-    ['吉神方位','喜神'+l.getDayPositionXiDesc()+' · 福神'+l.getDayPositionFuDesc()+' · 财神'+l.getDayPositionCaiDesc()+' · 贵神'+l.getDayPositionYangGuiDesc()],
-    ['每日胎神',l.getDayPositionTai()],
-    ['今日八字',l.getYearInGanZhi()+' '+l.getMonthInGanZhi()+' '+l.getDayInGanZhi()+' '+t.getGanZhi()],
-    ['吉神宜趋',l.getDayJiShen().join(' ')],
-    ['凶神宜忌',l.getDayXiongSha().join(' '),'j'],
-    ['彭祖百忌',l.getPengZuGan()+'　'+l.getPengZuZhi()]
-  ];
-  $('info').innerHTML=info.map(([k,v,c])=>'<div><b'+(c?' class="j"':'')+'>'+esc(k)+'</b>'+esc(v)+'</div>').join('');
+  const dirs=[['喜神',l.getDayPositionXiDesc()],['福神',l.getDayPositionFuDesc()],['财神',l.getDayPositionCaiDesc()],['贵神',l.getDayPositionYangGuiDesc()]];
+  $('tiles').innerHTML=dirs.map(([k,v])=>'<div><small>'+esc(k)+'</small><b>'+esc(v)+'</b></div>').join('');
+  const spans=a=>(a.length?a:['无']).map(x=>'<span>'+esc(x)+'</span>').join('');
+  const half=s=>s.length===8?[s.slice(0,4),s.slice(4)]:[s];
+  const pillars=[['年',l.getYearInGanZhi()],['月',l.getMonthInGanZhi()],['日',l.getDayInGanZhi()],['时',t.getGanZhi()]];
+  const row=(k,v,cls,vcls)=>'<div class="row"><div class="k'+(cls?' '+cls:'')+'">'+k+'</div><div class="v'+(vcls?' '+vcls:'')+'">'+v+'</div></div>';
+  $('info').innerHTML=
+    '<div class="row"><div class="k">今日八字</div><div class="pillars">'+pillars.map(([k,v])=>'<div><small>'+k+'</small><b>'+esc(v)+'</b></div>').join('')+'</div></div>'+
+    row('每日胎神',spans(l.getDayPositionTai().split(/\s+/).filter(Boolean)))+
+    row('吉神宜趋',spans(l.getDayJiShen()))+
+    row('凶神宜忌',spans(l.getDayXiongSha()),'j')+
+    row('彭祖百忌','<div>'+spans(half(l.getPengZuGan()))+'</div><div>'+spans(half(l.getPengZuZhi()))+'</div>','','lines');
 }
 
 function go(n){cur.setDate(cur.getDate()+n);cur=noon(cur);sel=null;render()}
