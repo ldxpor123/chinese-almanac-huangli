@@ -178,7 +178,10 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 .wd small{font-family:var(--serif);font-weight:700;font-size:clamp(10px,calc(var(--cw)*.17),17px);white-space:nowrap}
 .wd i{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(15px,calc(var(--cw)*.26),34px);line-height:1}
 .wd0{background:var(--w0);color:var(--w0i)}.wd1{background:var(--w1)}.wd2{background:var(--w2)}.wd3{background:var(--w3)}.wd4{background:var(--w4)}.wd5{background:var(--w5)}.wd6{background:var(--w6)}
-.mc{position:relative;aspect-ratio:1/1;border:1px solid var(--mline);border-radius:8px;background:var(--card);overflow:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;width:100%}
+.mc{position:relative;aspect-ratio:1/1;border:1px solid var(--mline);border-radius:8px;background:var(--card);overflow:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;width:100%;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.mc::after{content:"";position:absolute;left:0;bottom:0;height:4px;width:0;background:var(--band);z-index:2}
+.mc.press{transform:scale(.94);transition:transform .5s}
+.mc.press::after{width:100%;transition:width .5s linear}
 .mc.empty{border:2px dashed var(--mline);opacity:.5;background:none;cursor:default}
 .mc .lu{position:absolute;left:3px;top:2px;font-family:var(--sans);font-weight:900;font-size:clamp(11px,calc(var(--cw)*.15),18px);line-height:1.15;white-space:nowrap;color:var(--lun);z-index:1}
 .mc .lu.hl{background:var(--hl);color:var(--hlink);border-radius:3px;padding:0 2px;left:2px}
@@ -196,7 +199,8 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 .mc.ph .lb{color:var(--rt)}
 .zbtn{position:absolute;right:4px;bottom:6px;width:60px;height:60px;border-radius:99px;border:0;background:var(--card);color:var(--lun);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
 .zpct{position:absolute;right:72px;bottom:24px;background:var(--band);color:#fff;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:700}
-.mhint{position:absolute;left:0;bottom:22px;font-size:14px;color:var(--mute)}
+.mhint{position:absolute;left:0;bottom:22px;font-size:14px;color:var(--mute);transition:color .2s}
+.mhint.flash{color:var(--rt);font-weight:700}
 .mleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);max-width:1000px;margin:0 auto 6px}
 .mleg span{white-space:nowrap}.mleg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
 .mph{max-width:1000px;margin:8px auto 0;background:var(--card);border:2px solid var(--band);border-radius:10px;padding:10px 12px}
@@ -220,8 +224,8 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
   <div class="mhead"><button id="mPrev"></button><div class="cur" id="mCur"></div><button id="mNext"></button></div>
   <div class="mlunar" id="mLunar"></div>
   <div class="mwrap">
-    <div class="mscroll"><div class="mgrid" id="mGrid"></div></div>
-    <div class="mhint">点日期看当天黄历</div>
+    <div class="mscroll" id="mScroll"><div class="mgrid" id="mGrid"></div></div>
+    <div class="mhint" id="mHint">长按日期看当天黄历</div>
     <span class="zpct" id="zPct" hidden>150%</span>
     <button class="zbtn" id="zBtn" aria-label="放大"></button>
   </div>
@@ -437,7 +441,7 @@ function renderMonth(keepSize){
       const icn=iconFor(k,lab);
       const isT=mY===n.getFullYear()&&mM===n.getMonth()&&d===n.getDate();
       const cls='mc'+(r===0?' sun':'')+(ph?' ph':'')+(isT?' today':'');
-      const al=(mM+1)+'月'+d+'日 星期'+WK[r]+' 农历'+lm+'月'+l.getDayInChinese()+(lab?' '+lab:'')+(isT?' 今天':'');
+      const al=(mM+1)+'月'+d+'日 星期'+WK[r]+' 农历'+lm+'月'+l.getDayInChinese()+(lab?' '+lab:'')+(isT?' 今天':'')+'，长按打开黄历';
       h+='<button class="'+cls+'" data-d="'+d+'" aria-label="'+esc(al)+'"><span class="lu'+(ld===1||ld===15?' hl':'')+'">'+esc(lt)+'</span>'+(icn?'<img class="ic" src="icons/'+icn+'.svg" alt="">':'')+'<span class="n"><span'+(d>9?' class="d2"':'')+'>'+d+'</span></span>'+(lab?'<span class="lb">'+esc(lab)+'</span>':'')+'</button>';
     }
   }
@@ -470,7 +474,25 @@ $('vMonth').addEventListener('click',()=>setView('month'));
 $('mPrev').addEventListener('click',()=>mGo(-1));
 $('mNext').addEventListener('click',()=>mGo(1));
 $('zBtn').addEventListener('click',()=>{zoom=!zoom;$('mGrid').dataset.full='';renderMonth()});
-$('mGrid').addEventListener('click',e=>{const b=e.target.closest('.mc[data-d]');if(!b)return;cur=new Date(mY,mM,+b.dataset.d,12);sel=null;render();setView('day');scrollTo({top:0})});
+// Long press (0.5s) on a date opens its 黄历; a quick tap only shows the hint.
+function openDay(d){cur=new Date(mY,mM,d,12);sel=null;render();setView('day');scrollTo({top:0})}
+let lpT=0,lpB=null,lpX=0,lpY=0,lpDone=false;
+function lpCancel(){clearTimeout(lpT);if(lpB)lpB.classList.remove('press');lpB=null}
+$('mGrid').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('.mc[data-d]');if(!b)return;
+  lpCancel();lpDone=false;lpB=b;lpX=e.clientX;lpY=e.clientY;b.classList.add('press');
+  lpT=setTimeout(()=>{lpDone=true;const d=+b.dataset.d;lpCancel();try{navigator.vibrate&&navigator.vibrate(20)}catch(err){}openDay(d)},500);
+});
+$('mGrid').addEventListener('pointermove',e=>{if(lpB&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10)lpCancel()});
+['pointerup','pointercancel','pointerleave'].forEach(t=>$('mGrid').addEventListener(t,lpCancel));
+$('mScroll').addEventListener('scroll',lpCancel,{passive:true});
+$('mGrid').addEventListener('contextmenu',e=>{if(e.target.closest('.mc'))e.preventDefault()});
+$('mGrid').addEventListener('click',e=>{
+  const b=e.target.closest('.mc[data-d]');if(!b)return;
+  if(e.detail===0){openDay(+b.dataset.d);return}   // keyboard Enter / screen reader
+  if(lpDone)return;
+  const h=$('mHint');h.classList.remove('flash');void h.offsetWidth;h.classList.add('flash');clearTimeout(h._t);h._t=setTimeout(()=>h.classList.remove('flash'),1500);
+});
 addEventListener('resize',()=>{if(view==='month'){$('mGrid').dataset.full='';renderMonth()}});
 let msx=0,msy=0;
 $('mGrid').addEventListener('touchstart',e=>{msx=e.touches[0].clientX;msy=e.touches[0].clientY},{passive:true});

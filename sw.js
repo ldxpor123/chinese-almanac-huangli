@@ -1,6 +1,6 @@
 // 每日黄历 service worker: lets the app open with no internet.
 // When you change any file, bump VERSION so phones pick up the update.
-const VERSION = 'huangli-v5';
+const VERSION = 'huangli-v6';
 const CORE = ['./', 'index.html', 'lunar.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png',
   'icons/sparkler.svg', 'icons/red_envelope.svg', 'icons/fireworks.svg', 'icons/red_paper_lantern.svg', 'icons/mosque.svg', 'icons/latin_cross.svg',
   'icons/hammer_and_wrench.svg', 'icons/wheel_of_dharma.svg', 'icons/party_popper.svg', 'icons/diya_lamp.svg', 'icons/christmas_tree.svg', 'icons/moon_cake.svg', 'icons/dumpling.svg'];
