@@ -33,7 +33,7 @@ Most almanac apps on the Play Store are full of ads, and many of those ads try t
 - **Updates itself:** the highlight moves to the new 时辰 each hour, and the page turns to the new day at midnight.
 - **Installable and offline:** it's a Progressive Web App, so it installs to the home screen and opens without internet.
 - **Phone, tablet and desktop:** one column on phones, two columns on wider screens.
-- **月历 · Singapore monthly calendar:** switch between 黄历 and 月历 at the top. The month view has weeks as columns, lunar dates, 初一/十五 highlights, Singapore public holidays (including observed Mondays), Chinese festivals and solar terms, a zodiac age table (虚岁) and zoom. Tap any date to open its 黄历.
+- **月历 · Singapore monthly calendar:** switch between 黄历 and 月历 at the top. The month view has weeks as columns, lunar dates, 初一/十五 highlights, Singapore public holidays (including observed Mondays), Chinese festivals and solar terms, festival illustrations, a zodiac age table (虚岁) and zoom. The grid always has 6 week columns, so boxes stay the same size every month. Tap any date to open its 黄历.
 - **Dark mode:** follow the phone, or choose light or dark.
 
 ## Install on Android
@@ -94,4 +94,5 @@ Singapore public holidays are stored in the `PH` list in `index.html`. MOM usual
 
 - Almanac calculations: [6tail/lunar-javascript](https://github.com/6tail/lunar-javascript), MIT licence (see [`docs/LICENSE-lunar-javascript.txt`](docs/LICENSE-lunar-javascript.txt)).
 - Fonts: [Noto Serif SC and Noto Sans SC](https://fonts.google.com/noto), SIL Open Font License.
+- Festival illustrations: [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji), MIT licence (see [`icons/LICENSE.txt`](icons/LICENSE.txt)).
 - This project's code is released under the [MIT licence](LICENSE).
