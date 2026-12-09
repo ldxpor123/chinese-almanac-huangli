@@ -19,8 +19,8 @@
    PICTURE: the huge green day number with vertical lunar text either side, then the 12-hour luck strip.
    COLOUR and TYPE: almanac green on paper, red only for 忌/冲, gold for "now"; Noto Serif SC display, Noto Sans SC body.
    LAYOUT: one column on phones (6×2 hours); two columns from 900px (sheet left, details right, 12 hours in a row). */
-:root{color-scheme:light;--g:#1d6b46;--gt:#1d6b46;--gf:#1d6b46;--g2:#124a30;--paper:#f8f7f1;--card:#fff;--ink:#1b2a22;--mute:#4d5c54;--red:#a3262a;--rt:#a3262a;--rf:#a3262a;--gold:#c8861a;--ongold:#fff;--soft:#ece9dc;--line:#c9c5b4;--hbad:#5b665f;--navline:#d9d5c3}
-:root[data-theme=dark]{color-scheme:dark;--g:#2f8a5c;--gt:#6fd39a;--gf:#2f8a5c;--g2:#9fe3bd;--paper:#000;--card:#141414;--ink:#f0f0f0;--mute:#b3b3b3;--red:#ff8a80;--rt:#ff8a80;--rf:#b83a3a;--gold:#e8b04a;--ongold:#1b2a22;--soft:#1f1f1f;--line:#3a3a3a;--hbad:#b3b3b3;--navline:#3a3a3a}
+:root{color-scheme:light;--g:#1d6b46;--gt:#1d6b46;--gf:#1d6b46;--g2:#124a30;--paper:#f8f7f1;--card:#fff;--ink:#1b2a22;--mute:#4d5c54;--red:#a3262a;--rt:#a3262a;--rf:#a3262a;--gold:#c8861a;--ongold:#fff;--soft:#ece9dc;--line:#c9c5b4;--hbad:#5b665f;--navline:#d9d5c3;--band:#c4161c;--lun:#c4161c;--phbg:#ffe1df;--hl:#ffd84a;--hlink:#7a1010;--mline:#cfc7b8;--mink:#1f2a5a;--w0:#fff3b0;--w0i:#c4161c;--w1:#c9ebc1;--w2:#f6c6c9;--w3:#bfe0f5;--w4:#f9d9a8;--w5:#dcedb8;--w6:#d6d0f0;--wi:#1f2a5a}
+:root[data-theme=dark]{color-scheme:dark;--g:#2f8a5c;--gt:#6fd39a;--gf:#2f8a5c;--g2:#9fe3bd;--paper:#000;--card:#141414;--ink:#f0f0f0;--mute:#b3b3b3;--red:#ff8a80;--rt:#ff8a80;--rf:#b83a3a;--gold:#e8b04a;--ongold:#1b2a22;--soft:#1f1f1f;--line:#3a3a3a;--hbad:#b3b3b3;--navline:#3a3a3a;--band:#a8232a;--lun:#ff8a80;--phbg:#3a1715;--hl:#5a4710;--hlink:#ffd86b;--mline:#2e2e2e;--mink:#f0f0f0;--w0:#3a3412;--w0i:#ffd86b;--w1:#16301a;--w2:#3a1c1f;--w3:#132a3a;--w4:#3a2a12;--w5:#24301a;--w6:#231e3a;--wi:#e6e6e6}
 :root{
 --serif:"Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif;--sans:"Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -42,6 +42,14 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 .rule{border-top:2px solid var(--gf)}
 </style>
 <div class="wrap" id="app">
+<style>
+.vs{max-width:520px;margin:0 auto 14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--band);border-radius:12px;overflow:hidden}
+.vs button{height:52px;border:0;background:var(--card);color:var(--lun);font-size:20px;font-weight:700}
+.vs button[aria-pressed=true]{background:var(--band);color:#fff}
+[hidden]{display:none!important}
+</style>
+<div class="vs" role="group" aria-label="切换视图"><button id="vDay" aria-pressed="true">黄历</button><button id="vMonth" aria-pressed="false">月历</button></div>
+<div id="dayView">
 <div class="layout">
 
 <style>
@@ -153,6 +161,71 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 
 </div>
 </div>
+</div>
+
+<style>
+.mhead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr) minmax(0,1fr);gap:6px;max-width:760px;margin:0 auto}
+.mhead button,.mhead div{height:50px;border-radius:99px;border:0;background:var(--card);color:var(--lun);font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.mhead .cur{background:var(--band);color:#fff;font-size:clamp(17px,4.8vw,28px);font-weight:900}
+.mhead b{font-size:1.5em;line-height:1;font-weight:700}
+.mlunar{text-align:center;font-family:var(--serif);font-weight:900;font-size:17px;color:var(--lun);margin:8px 0 12px}
+.mwrap{position:relative;max-width:1000px;margin:0 auto;padding-bottom:76px}
+.mscroll{overflow-x:auto;overflow-y:hidden;padding:2px}
+.mgrid{display:grid;gap:4px;--cw:60px}
+.mgrid.zoom{min-width:560px}
+.wkh{text-align:center;font-size:13px;font-weight:700;color:var(--mink);background:var(--card);border-radius:6px;padding:2px 0;white-space:nowrap}
+.wd{border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:var(--w1);color:var(--wi)}
+.wd small{font-family:var(--serif);font-weight:700;font-size:clamp(10px,calc(var(--cw)*.17),17px);white-space:nowrap}
+.wd i{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(15px,calc(var(--cw)*.26),34px);line-height:1}
+.wd0{background:var(--w0);color:var(--w0i)}.wd1{background:var(--w1)}.wd2{background:var(--w2)}.wd3{background:var(--w3)}.wd4{background:var(--w4)}.wd5{background:var(--w5)}.wd6{background:var(--w6)}
+.mc{position:relative;aspect-ratio:1/1;border:1px solid var(--mline);border-radius:8px;background:var(--card);overflow:hidden;padding:0;font:inherit;color:inherit;cursor:pointer;width:100%}
+.mc.empty{border:2px dashed var(--mline);opacity:.5;background:none;cursor:default}
+.mc .lu{position:absolute;left:3px;top:4px;writing-mode:vertical-rl;font-family:var(--serif);font-weight:700;font-size:clamp(12px,calc(var(--cw)*.12),20px);line-height:1;letter-spacing:-.02em;white-space:nowrap;color:var(--lun)}
+.mc .lu.hl{background:var(--hl);color:var(--hlink);border-radius:3px;padding:1px 0}
+.mc .n{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.mc .n span{font-weight:900;font-size:calc(var(--cw)*.40);line-height:1;letter-spacing:-.04em;color:var(--mink)}
+.mc .n span.d2{font-size:calc(var(--cw)*.35)}
+.mc.sun .n span,.mc.ph .n span{color:var(--rt)}
+.mc.ph{background:var(--phbg)}
+.mc.today{border:2px solid var(--band)}
+.mc.today .n span{width:calc(var(--cw)*.5);height:calc(var(--cw)*.5);border-radius:99px;background:var(--band);color:#fff;display:inline-flex;align-items:center;justify-content:center;letter-spacing:-.02em}
+.mc .lb{position:absolute;left:0;right:0;bottom:2px;text-align:center;font-size:clamp(11px,calc(var(--cw)*.12),15px);line-height:1.1;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden}
+.mc.ph .lb{color:var(--rt)}
+.zbtn{position:absolute;right:4px;bottom:6px;width:60px;height:60px;border-radius:99px;border:0;background:var(--card);color:var(--lun);box-shadow:0 3px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center}
+.zpct{position:absolute;right:72px;bottom:24px;background:var(--band);color:#fff;border-radius:99px;padding:2px 10px;font-size:14px;font-weight:700}
+.mhint{position:absolute;left:0;bottom:22px;font-size:14px;color:var(--mute)}
+.mleg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;color:var(--mute);max-width:1000px;margin:0 auto 6px}
+.mleg span{white-space:nowrap}.mleg i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.mph{max-width:1000px;margin:8px auto 0;background:var(--card);border:2px solid var(--band);border-radius:10px;padding:10px 12px}
+.mph h3{margin:0 0 4px;font-size:16px;color:var(--lun)}
+.mph div{font-size:17px}.mph b{color:var(--rt);margin-right:.5em}
+.zod{max-width:1000px;margin:16px auto 0}
+.zod h3{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 6px;font-family:var(--serif);font-weight:900;font-size:20px;color:var(--lun)}
+.zod h3 small{font-family:var(--sans);font-weight:400;font-size:13px;color:var(--mute)}
+.zg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+@media(min-width:600px){.zg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+
+.zt{background:var(--card);border:2px solid var(--mline);border-radius:10px;padding:4px 6px}
+.zt.cur{background:var(--hl);color:var(--hlink)}
+.zt .a{text-align:center;font-family:var(--serif);font-weight:900;font-size:24px;line-height:1.2;color:var(--lun)}
+.zt.cur .a,.zt.cur .e{color:var(--hlink)}
+.zt .e{text-align:center;font-size:13px;font-weight:700;margin-bottom:2px}
+.zt div.y{display:flex;justify-content:space-between;font-size:13px;line-height:1.4}
+.zt div.y b{margin-left:6px;white-space:nowrap}
+</style>
+<section id="monthView" hidden>
+  <div class="mhead"><button id="mPrev"></button><div class="cur" id="mCur"></div><button id="mNext"></button></div>
+  <div class="mlunar" id="mLunar"></div>
+  <div class="mwrap">
+    <div class="mscroll"><div class="mgrid" id="mGrid"></div></div>
+    <div class="mhint">点日期看当天黄历</div>
+    <span class="zpct" id="zPct" hidden>150%</span>
+    <button class="zbtn" id="zBtn" aria-label="放大"></button>
+  </div>
+  <div class="mleg"><span><i style="background:var(--phbg);border:1px solid var(--rt)"></i>公共假期 Public holiday</span><span><i style="background:var(--hl)"></i>初一 / 十五</span><span><i style="border-radius:99px;background:var(--band)"></i>今天 Today</span></div>
+  <div class="mph" id="mPH"></div>
+  <div class="zod"><h3><span>生肖岁数 Zodiac Age</span><small>出生年份 · 虚岁</small></h3><div class="zg" id="zGrid"></div></div>
+</section>
 <style>
 .mode{max-width:520px;margin:22px auto 0;padding:0 2px}
 .mode h2{margin:0 0 8px;font-size:16px;font-weight:700;color:var(--gt)}
@@ -208,7 +281,7 @@ const same=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()
 const nowIdx=()=>Math.floor((new Date().getHours()+1)/2)%12;
 const tags=a=>a.length?a.map(x=>'<span>'+esc(x)+'</span>').join(''):'<span>无</span>';
 
-let cur=noon(new Date()),sel=null;
+let cur=noon(new Date()),sel=null,view='day';
 
 function render(){
   if(typeof Solar==='undefined'){$('d').textContent='…';return}
@@ -231,7 +304,7 @@ function render(){
   $('wken').innerHTML=WKEN[cur.getDay()]+(isToday?'<span class="todaytag">今天</span>':'');
   $('wk').textContent='星期'+WK[cur.getDay()];
   $('chong').innerHTML='<span>日冲 <b>'+esc(l.getDayChongDesc().replace(/[()]/g,''))+'</b></span><span>煞 <b>'+esc(l.getDaySha())+'</b></span><span>'+esc(s.getXingZuo())+'座</span>';
-  $('today').disabled=isToday;
+  if(view==='day')$('today').disabled=isToday;
   $('pick').value=cur.getFullYear()+'-'+pad(cur.getMonth()+1)+'-'+pad(cur.getDate());
 
   const times=l.getTimes().slice(0,12);
@@ -267,12 +340,12 @@ function render(){
 }
 
 function go(n){cur.setDate(cur.getDate()+n);cur=noon(cur);sel=null;render()}
-$('prev').addEventListener('click',()=>go(-1));
-$('next').addEventListener('click',()=>go(1));
-$('today').addEventListener('click',()=>{cur=noon(new Date());sel=null;render();scrollTo({top:0,behavior:'smooth'})});
-$('pick').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split('-').map(Number);cur=new Date(y,m-1,d,12);sel=null;render()});
+$('prev').addEventListener('click',()=>view==='month'?mGo(-1):go(-1));
+$('next').addEventListener('click',()=>view==='month'?mGo(1):go(1));
+$('today').addEventListener('click',()=>{const n=new Date();cur=noon(n);sel=null;mY=n.getFullYear();mM=n.getMonth();render();renderMonth();scrollTo({top:0,behavior:'smooth'})});
+$('pick').addEventListener('change',e=>{const v=e.target.value;if(!v)return;const [y,m,d]=v.split('-').map(Number);cur=new Date(y,m-1,d,12);sel=null;mY=y;mM=m-1;render();renderMonth()});
 $('hgrid').addEventListener('click',e=>{const b=e.target.closest('.h');if(!b)return;sel=+b.dataset.i;render()});
-document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const f=view==='month'?mGo:go;if(e.key==='ArrowLeft')f(-1);if(e.key==='ArrowRight')f(1)});
 
 let sx=0,sy=0;
 const sheet=document.querySelector('.sheet');
@@ -282,12 +355,116 @@ sheet.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy
 let lastDay=new Date().toDateString(),lastIdx=nowIdx();
 function tick(){
   const n=new Date();
-  if(n.toDateString()!==lastDay){const wasToday=same(cur,new Date(lastDay));lastDay=n.toDateString();if(wasToday){cur=noon(n);sel=null}render();return}
+  if(n.toDateString()!==lastDay){const wasToday=same(cur,new Date(lastDay));lastDay=n.toDateString();if(wasToday){cur=noon(n);sel=null}render();renderMonth();return}
   if(nowIdx()!==lastIdx){lastIdx=nowIdx();if(same(cur,n))sel=null;render()}
 }
 setInterval(tick,30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)tick()});
 render();
+
+// ---------- 月历 Month view ----------
+// Singapore public holidays (MOM). Update once a year when MOM publishes the next year's list.
+const PH={
+ '2025-01-01':'元旦','2025-01-29':'春节','2025-01-30':'春节','2025-03-31':'开斋节','2025-04-18':'受难日','2025-05-01':'劳动节','2025-05-03':'投票日','2025-05-12':'卫塞节','2025-06-07':'哈芝节','2025-08-09':'国庆日','2025-10-20':'屠妖节','2025-12-25':'圣诞节',
+ '2026-01-01':'元旦','2026-02-17':'春节','2026-02-18':'春节','2026-03-21':'开斋节','2026-04-03':'受难日','2026-05-01':'劳动节','2026-05-27':'哈芝节','2026-05-31':'卫塞节','2026-06-01':'补假','2026-08-09':'国庆日','2026-08-10':'补假','2026-11-08':'屠妖节','2026-11-09':'补假','2026-12-25':'圣诞节',
+ '2027-01-01':'元旦','2027-02-06':'春节','2027-02-07':'春节','2027-02-08':'补假','2027-03-10':'开斋节','2027-03-26':'受难日','2027-05-01':'劳动节','2027-05-17':'哈芝节','2027-05-20':'卫塞节','2027-08-09':'国庆日','2027-10-28':'屠妖节','2027-12-25':'圣诞节'
+};
+const PHEN={'元旦':"New Year's Day",'春节':'Chinese New Year','开斋节':'Hari Raya Puasa','受难日':'Good Friday','劳动节':'Labour Day','投票日':'Polling Day','卫塞节':'Vesak Day','哈芝节':'Hari Raya Haji','国庆日':'National Day','屠妖节':'Deepavali','圣诞节':'Christmas Day','补假':'Holiday (observed)'};
+const MEN3=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const ANI=['鼠','牛','虎','兔','龙','蛇','马','羊','猴','鸡','狗','猪'];
+const ANIEN=['Rat','Ox','Tiger','Rabbit','Dragon','Snake','Horse','Goat','Monkey','Rooster','Dog','Pig'];
+const WKS=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+const WKE=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const ZOOM_IN='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>';
+const ZOOM_OUT='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6"/></svg>';
+let mY=cur.getFullYear(),mM=cur.getMonth(),zoom=false;
+try{if(localStorage.getItem('huangli-view')==='month')view='month'}catch(e){}
+const key=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+const animalOf=y=>ANI[((y-4)%12+12)%12];
+function monthDays(l){return Math.abs(LunarMonth.fromYm(l.getYear(),l.getMonth()).getDayCount())===30?'大':'小'}
+function setView(v){
+  view=v;try{localStorage.setItem('huangli-view',v)}catch(e){}
+  $('dayView').hidden=v!=='day';$('monthView').hidden=v!=='month';
+  $('vDay').setAttribute('aria-pressed',String(v==='day'));$('vMonth').setAttribute('aria-pressed',String(v==='month'));
+  $('prev').setAttribute('aria-label',v==='month'?'上个月':'前一天');$('next').setAttribute('aria-label',v==='month'?'下个月':'后一天');
+  if(v==='month'){mY=cur.getFullYear();mM=cur.getMonth();renderMonth()}
+  updateToday();
+}
+function updateToday(){
+  const n=new Date();
+  $('today').disabled=view==='month'?(mY===n.getFullYear()&&mM===n.getMonth()):same(cur,n);
+}
+function mGo(k){mM+=k;if(mM<0){mM=11;mY--}if(mM>11){mM=0;mY++}renderMonth()}
+function sizeGrid(){
+  const g=$('mGrid');if($('monthView').hidden)return;
+  const cols=+g.dataset.cols||5,lw=parseFloat(getComputedStyle(g).gridTemplateColumns)||46;
+  const cw=(g.clientWidth-lw-4*cols)/cols;
+  g.style.setProperty('--cw',Math.max(40,cw)+'px');
+  const full=cw>=80;
+  if(g.dataset.full!==String(full)){g.dataset.full=String(full);renderMonth(true)}
+}
+function renderMonth(keepSize){
+  if(typeof Solar==='undefined')return;
+  const first=new Date(mY,mM,1),dim=new Date(mY,mM+1,0).getDate(),start=first.getDay();
+  const cols=Math.ceil((start+dim)/7),g=$('mGrid'),n=new Date();
+  const wide=g.clientWidth>=640||zoom;
+  const lw=wide?(zoom?64:110):46;
+  g.dataset.cols=cols;g.className='mgrid'+(zoom?' zoom':'');
+  g.style.gridTemplateColumns=lw+'px repeat('+cols+',minmax(0,1fr))';
+  const full=g.dataset.full==='true';
+  let h='<div></div>';
+  for(let c=0;c<cols;c++)h+='<div class="wkh">'+(wide?'WEEK ':'WK ')+(c+1)+'</div>';
+  for(let r=0;r<7;r++){
+    h+='<div class="wd wd'+r+'"><small>'+WKS[r]+'</small><i>'+WKE[r]+'</i></div>';
+    for(let c=0;c<cols;c++){
+      const d=c*7+r-start+1;
+      if(d<1||d>dim){h+='<div class="mc empty"></div>';continue}
+      const l=Solar.fromYmd(mY,mM+1,d).getLunar(),ld=l.getDay(),k=key(mY,mM,d),ph=PH[k];
+      const lm=l.getMonthInChinese();
+      const lt=full?(ld===1?lm+'月初一':lm+'月'+l.getDayInChinese()):(ld===1?lm+'月':l.getDayInChinese());
+      const fest=l.getFestivals()[0]||'',jq=l.getJieQi();
+      const lab=ph||fest||jq;
+      const isT=mY===n.getFullYear()&&mM===n.getMonth()&&d===n.getDate();
+      const cls='mc'+(r===0?' sun':'')+(ph?' ph':'')+(isT?' today':'');
+      const al=(mM+1)+'月'+d+'日 星期'+WK[r]+' 农历'+lm+'月'+l.getDayInChinese()+(lab?' '+lab:'')+(isT?' 今天':'');
+      h+='<button class="'+cls+'" data-d="'+d+'" aria-label="'+esc(al)+'"><span class="lu'+(ld===1||ld===15?' hl':'')+'">'+esc(lt)+'</span><span class="n"><span'+(d>9?' class="d2"':'')+'>'+d+'</span></span>'+(lab?'<span class="lb">'+esc(lab)+'</span>':'')+'</button>';
+    }
+  }
+  g.innerHTML=h;
+  // header
+  const pm=(mM+11)%12,nm=(mM+1)%12;
+  $('mPrev').innerHTML='<b>‹</b>'+MEN3[pm];$('mPrev').setAttribute('aria-label','上个月 '+(pm+1)+'月');
+  $('mNext').innerHTML=MEN3[nm]+'<b>›</b>';$('mNext').setAttribute('aria-label','下个月 '+(nm+1)+'月');
+  $('mCur').textContent=MEN[mM]+' '+mY;
+  const a=Solar.fromYmd(mY,mM+1,1).getLunar(),b=Solar.fromYmd(mY,mM+1,dim).getLunar();
+  const ya=a.getYearInGanZhi()+'('+a.getYearShengXiao()+')年',yb=b.getYearInGanZhi()+'('+b.getYearShengXiao()+')年';
+  const ma=a.getMonthInChinese()+'月'+monthDays(a),mb=b.getMonthInChinese()+'月'+monthDays(b);
+  $('mLunar').textContent=ya===yb?(ya+' '+ma+(ma!==mb?'至'+mb:'')):(ya+ma+'至'+yb+mb);
+  // holidays this month
+  const list=[];for(let d=1;d<=dim;d++){const k=key(mY,mM,d);if(PH[k])list.push([d,PH[k]])}
+  const known=Object.keys(PH).some(k=>k.startsWith(mY+'-'));
+  $('mPH').innerHTML='<h3>本月公共假期 Public holidays</h3>'+(list.length?list.map(([d,nm2])=>'<div><b>'+(mM+1)+'月'+d+'日（星期'+WK[new Date(mY,mM,d).getDay()]+'）</b>'+esc(nm2)+' · '+esc(PHEN[nm2]||'')+'</div>').join(''):'<div>'+(known?'本月没有公共假期':mY+'年的公共假期还没有公布')+'</div>');
+  // zodiac ages for this year (虚岁)
+  const cura=animalOf(mY);
+  $('zGrid').innerHTML=ANI.map((an,i)=>{
+    const ys=[];for(let y=mY;y>=mY-95&&ys.length<6;y--)if(animalOf(y)===an)ys.push(y);
+    return '<div class="zt'+(an===cura?' cur':'')+'"><div class="a">'+an+'</div><div class="e">'+ANIEN[i]+'</div>'+ys.map(y=>'<div class="y"><span>'+y+'</span><b>'+(mY-y+1)+'岁</b></div>').join('')+'</div>';
+  }).join('');
+  $('zBtn').innerHTML=zoom?ZOOM_OUT:ZOOM_IN;$('zBtn').setAttribute('aria-label',zoom?'缩小':'放大');$('zPct').hidden=!zoom;
+  updateToday();
+  if(!keepSize)requestAnimationFrame(sizeGrid);
+}
+$('vDay').addEventListener('click',()=>setView('day'));
+$('vMonth').addEventListener('click',()=>setView('month'));
+$('mPrev').addEventListener('click',()=>mGo(-1));
+$('mNext').addEventListener('click',()=>mGo(1));
+$('zBtn').addEventListener('click',()=>{zoom=!zoom;$('mGrid').dataset.full='';renderMonth()});
+$('mGrid').addEventListener('click',e=>{const b=e.target.closest('.mc[data-d]');if(!b)return;cur=new Date(mY,mM,+b.dataset.d,12);sel=null;render();setView('day');scrollTo({top:0})});
+addEventListener('resize',()=>{if(view==='month'){$('mGrid').dataset.full='';renderMonth()}});
+let msx=0,msy=0;
+$('mGrid').addEventListener('touchstart',e=>{msx=e.touches[0].clientX;msy=e.touches[0].clientY},{passive:true});
+$('mGrid').addEventListener('touchend',e=>{if(zoom)return;const dx=e.changedTouches[0].clientX-msx,dy=e.changedTouches[0].clientY-msy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5)mGo(dx<0?1:-1)},{passive:true});
+setView(view);
 
 const mq=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
 function getMode(){try{return localStorage.getItem('huangli-theme')||'auto'}catch(e){return 'auto'}}

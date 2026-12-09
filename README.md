@@ -33,6 +33,8 @@ Most almanac apps on the Play Store are full of ads, and many of those ads try t
 - **Updates itself:** the highlight moves to the new 时辰 each hour, and the page turns to the new day at midnight.
 - **Installable and offline:** it's a Progressive Web App, so it installs to the home screen and opens without internet.
 - **Phone, tablet and desktop:** one column on phones, two columns on wider screens.
+- **月历 · Singapore monthly calendar:** switch between 黄历 and 月历 at the top. The month view has weeks as columns, lunar dates, 初一/十五 highlights, Singapore public holidays (including observed Mondays), Chinese festivals and solar terms, a zodiac age table (虚岁) and zoom. Tap any date to open its 黄历.
+- **Dark mode:** follow the phone, or choose light or dark.
 
 ## Install on Android
 
@@ -78,6 +80,10 @@ To show it full screen on a Raspberry Pi (for example a Pi 400 connected to a TV
 ```bash
 chromium-browser --kiosk https://ldxpor123.github.io/chinese-almanac-huangli/
 ```
+
+## Updating public holidays
+
+Singapore public holidays are stored in the `PH` list in `index.html`. MOM usually publishes the next year's dates around June. Add them from [data.gov.sg](https://data.gov.sg/dataset/singapore-public-holidays) or the [MOM website](https://www.mom.gov.sg/employment-practices/public-holidays), then change `VERSION` in `sw.js`.
 
 ## Notes
 
