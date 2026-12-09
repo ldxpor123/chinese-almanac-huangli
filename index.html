@@ -194,8 +194,12 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
 .mc.sun .n span,.mc.ph .n span{color:var(--rt)}
 .mc.ph{background:var(--phbg)}
 .mc.today{border:2px solid var(--band)}
-.mc.today .n{padding-top:calc(var(--cw)*.2)}
-.mc.today .n span{width:calc(var(--cw)*.44);height:calc(var(--cw)*.44);font-size:calc(var(--cw)*.3)!important;border-radius:99px;background:var(--band);color:#fff;display:inline-flex;align-items:center;justify-content:center;letter-spacing:-.02em}
+.mc.today{background:var(--band)!important;border-color:var(--band)!important;box-shadow:0 3px 8px rgba(196,22,28,.35)}
+.mc.today .n span{color:#fff!important}
+.mc.today .lu{color:#fff}
+.mc.today .lu.hl{background:#ffd84a;color:#7a1010}
+.mc.today .lb{color:#fff!important}
+.mc.today .ic{opacity:.45}
 .mc .lb{position:absolute;left:0;right:0;bottom:1px;z-index:1;text-align:center;font-size:clamp(10px,calc(var(--cw)*.19),15px);line-height:1.1;font-weight:700;color:var(--mute);white-space:nowrap;overflow:hidden}
 .mc.ph .lb{color:var(--rt)}
 .zdock{position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));height:0;z-index:5;pointer-events:none}
@@ -231,7 +235,7 @@ button:focus-visible,label:focus-within{outline:3px solid var(--gold);outline-of
     <div class="mhint" id="mHint">长按日期看当天黄历</div>
     <div class="zdock"><span class="zpct" id="zPct" hidden>150%</span><button class="zbtn" id="zBtn" aria-label="放大"></button></div>
   </div>
-  <div class="mleg"><span><i style="background:var(--phbg);border:1px solid var(--rt)"></i>公共假期 Public holiday</span><span><i style="background:var(--hl)"></i>初一 / 十五</span><span><i style="border-radius:99px;background:var(--band)"></i>今天 Today</span></div>
+  <div class="mleg"><span><i style="background:var(--phbg);border:1px solid var(--rt)"></i>公共假期 Public holiday</span><span><i style="background:var(--hl)"></i>初一 / 十五</span><span><i style="background:var(--band)"></i>今天 Today</span></div>
   <div class="mph" id="mPH"></div>
   <div class="zod"><h3><span>生肖岁数 Zodiac Age</span><small>出生年份 · 虚岁</small></h3><div class="zg" id="zGrid"></div></div>
 </section>
